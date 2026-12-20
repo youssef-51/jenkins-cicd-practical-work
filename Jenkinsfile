@@ -14,7 +14,13 @@ pipeline {
 
         stage('Vérification Maven') {
             steps {
-                sh 'mvn -B clean verify'
+                script {
+                    if (isUnix()) {
+                        sh 'mvn -B clean verify'
+                    } else {
+                        bat 'mvn -B clean verify'
+                    }
+                }
             }
         }
     }
