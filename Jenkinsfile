@@ -35,5 +35,24 @@ pipeline {
                 }
             }
         }
+
+        stage('Analyse SonarQube') {
+            steps {
+                withSonarQubeEnv('sonarqube-local') {
+                    script {
+                        def cmd = 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=reservations -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                        if (isUnix()) { sh cmd } else { bat cmd }
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
     }
 }
